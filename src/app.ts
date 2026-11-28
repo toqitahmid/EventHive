@@ -1,9 +1,11 @@
 import express, { type Application, type Request, type Response } from 'express';
 import { authRoute } from './modules/auth/auth.route';
 import { errorHandler } from './middlewares/error.middleware';
+import cors from 'cors'
 const app: Application = express();
 
 // middlewares
+app.use(cors())
 app.use(express.json())
 
 // [root]

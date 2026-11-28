@@ -4,4 +4,9 @@ export interface SingupUser{
     email: string;
     password: string;
     role: 'attendee' | 'orgranizer';
+};
+
+export interface loginUser{
+    email: string;
+    password: string;
 }
