@@ -2,6 +2,7 @@ import express, { type Application, type Request, type Response } from 'express'
 import { authRoute } from './modules/auth/auth.route';
 import { errorHandler } from './middlewares/error.middleware';
 import cors from 'cors'
+import { eventRoute } from './modules/events/event.route';
 const app: Application = express();
 
 // middlewares
@@ -17,7 +18,8 @@ app.get('/', (req:Request,res: Response) => {
 })
 
 // [APIS]
-app.use('/api/v1/auth', authRoute)
+app.use('/api/v1/auth', authRoute);
+app.use('/api/v1/events', eventRoute)
 
 // Error Middleware
 app.use(errorHandler);

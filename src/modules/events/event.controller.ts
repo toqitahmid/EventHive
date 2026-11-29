@@ -1,0 +1,18 @@
+import type { NextFunction, Request, Response } from "express";
+import { eventService } from "./event.services";
+import type { AuthUser } from "../../types";
+import { sendSuccess } from "../../utils/response";
+
+class EventController {
+    async createEvent (req: Request, res: Response, next: NextFunction): Promise<void> {
+        try{
+            const result = await eventService.createEvent(req.body, req.user as AuthUser);
+            sendSuccess(res,201,"Event created successfully", result)
+        }
+        catch(error){
+            next(error);
+        }
+    }
+}
+
+export const eventController = new EventController();
