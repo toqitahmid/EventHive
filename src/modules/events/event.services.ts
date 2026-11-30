@@ -40,6 +40,14 @@ class EventService{
         const event = result.rows[0];
         return event;
     }
+
+    async getAllEvent(): Promise<any>{
+      const events = await pool.query(`
+        SELECT * FROM events
+      `)
+
+      return events.rows;
+    }
 }
 
 export const eventService = new EventService()

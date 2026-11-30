@@ -13,6 +13,16 @@ class EventController {
             next(error);
         }
     }
+
+    async getAllEvent (req: Request, res: Response, next: NextFunction): Promise<void> {
+        try{
+            const result = await eventService.getAllEvent();
+            sendSuccess(res, 200, "Events retrieved successfully", result)
+        }
+        catch(error){
+            next(error)
+        }
+    }
 }
 
 export const eventController = new EventController();
