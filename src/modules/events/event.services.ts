@@ -3,51 +3,107 @@ import type { AuthUser } from "../../types";
 import { AppError } from "../../utils/appError";
 import type { EventData } from "./event.interface";
 
-class EventService{
-    async createEvent(data: EventData, authUser: AuthUser): Promise<void> {
-        const {title, description, category, date, location, total_seats, available_seats, price} = data;
 
-        if (
-          !title ||
-          !description ||
-          !category ||
-          !date ||
-          !location ||
-          !total_seats ||
-          !available_seats ||
-          !price
-        ) {
-          throw new AppError("Insufficient fields", 400);
-        }
+class EventService {
+  async createEvent(data: EventData, authUser: AuthUser): Promise<void> {
+    const {
+      title,
+      description,
+      category,
+      date,
+      location,
+      total_seats,
+      available_seats,
+      price,
+    } = data;
 
-        const result = await pool.query(
-          `
+    if (
+      !title ||
+      !description ||
+      !category ||
+      !date ||
+      !location ||
+      !total_seats ||
+      !available_seats ||
+      !price
+    ) {
+      throw new AppError("Insufficient fields", 400);
+    }
+
+    const result = await pool.query(
+      `
         INSERT INTO events (title, description, category, date, location, total_seats, available_seats, price, organizer_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id, title, description, category, date, location, total_seats, available_seats, price, organizer_id, created_at, updated_at 
         `,
-          [
-            title,
-            description,
-            category,
-            date,
-            location,
-            total_seats,
-            available_seats,
-            price,
-            authUser.id,
-          ],
-        );
+      [
+        title,
+        description,
+        category,
+        date,
+        location,
+        total_seats,
+        available_seats,
+        price,
+        authUser.id,
+      ],
+    );
 
-        const event = result.rows[0];
-        return event;
-    }
+    const event = result.rows[0];
+    return event;
+  }
 
-    async getAllEvent(): Promise<any>{
-      const events = await pool.query(`
+  async getAllEvent(): Promise<any> {
+    const events = await pool.query(`
         SELECT * FROM events
-      `)
+      `);
 
-      return events.rows;
+    return events.rows;
+  }
+
+  async getEventById(eventId: number): Promise<any> {
+    if (!eventId) {
+      throw new AppError("Invalid event Id", 400);
     }
+
+    const result = await pool.query(
+      `
+    SELECT
+      e.id, e.title, e.description, e.category, e.date, e.location,
+      e.total_seats, e.available_seats, e.price, e.organizer_id,
+      e.created_at, e.updated_at,
+      u.id AS organizer_user_id,
+      u.name AS organizer_name,
+      u.email AS organizer_email
+    FROM events e
+    JOIN users u ON e.organizer_id = u.id
+    WHERE e.id = $1
+    `,
+      [eventId],
+    );
+
+    const event = result.rows[0];
+    if (!event) {
+      throw new AppError("Event Not Found", 404);
+    }
+
+    return {
+      id: event.id,
+      title: event.title,
+      description: event.description,
+      category: event.category,
+      date: event.date,
+      location: event.location,
+      total_seats: event.total_seats,
+      available_seats: event.available_seats,
+      price: event.price,
+      organizer: {
+        id: event.organizer_user_id,
+        name: event.organizer_name,
+        email: event.organizer_email,
+      },
+      created_at: event.created_at,
+      updated_at: event.updated_at,
+    };
+  }
 }
 
 export const eventService = new EventService()

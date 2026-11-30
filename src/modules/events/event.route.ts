@@ -12,6 +12,9 @@ router.post("/",
     authenticate, 
     organizer,
     (req: Request, res: Response, next: NextFunction) => {eventController.createEvent(req,res,next)});
-    
+
 router.get("/", (req: Request, res: Response, next: NextFunction) => {eventController.getAllEvent(req,res,next)})
+
+router.get("/:id", (req: Request, res: Response, next: NextFunction) => (eventController.getEventById(req,res,next)))
+
 export const eventRoute = router;

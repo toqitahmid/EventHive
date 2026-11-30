@@ -23,6 +23,17 @@ class EventController {
             next(error)
         }
     }
+    async getEventById (req: Request, res: Response, next: NextFunction): Promise<void> {
+        try{
+            const id = req.params.id;
+            const eventId = parseInt(id as any);
+            const result = await eventService.getEventById(eventId);
+            sendSuccess(res, 200, "Events retrieved successfully", result)
+        }
+        catch(error){
+            next(error)
+        }
+    }
 }
 
 export const eventController = new EventController();
