@@ -19,7 +19,8 @@ app.get('/', (req:Request,res: Response) => {
 
 // [APIS]
 app.use('/api/v1/auth', authRoute);
-app.use('/api/v1/events', eventRoute)
+app.use('/api/v1/events', eventRoute);
+app.use('/api/v1/bookings', )
 
 // Error Middleware
 app.use(errorHandler);
