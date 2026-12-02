@@ -23,6 +23,14 @@ app.use('/api/v1/auth', authRoute);
 app.use('/api/v1/events', eventRoute);
 app.use('/api/v1/bookings', bookingRoute)
 
+// 404 Handler
+app.use((_req: Request, res: Response) => {
+  res.status(404).json({
+    success: false,
+    message: 'API route not found',
+  });
+});
+
 // Error Middleware
 app.use(errorHandler);
 
