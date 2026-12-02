@@ -33,6 +33,18 @@ export const initDB = async (): Promise<void> => {
                 created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
                 updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
             );
+
+          CREATE TABLE IF NOT EXISTS bookings (
+            id SERIAL PRIMARY KEY,
+            event_id INT NOT NULL REFERENCES
+            events(id) ON DELETE CASCADE,
+            attendee_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            tickets_booked INT NOT NULL CHECK (tickets_booked > 0),
+            total_price NUMERIC(10,2) NOT NULL,
+            status VARCHAR(50) NOT NULL DEFAULT 'confirmed' CHECK (status IN ('confirmed', 'cancelled')),
+            created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+            updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+          )
         `);
 
     console.log("Database tables initialized successfully");
