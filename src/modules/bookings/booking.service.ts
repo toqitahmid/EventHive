@@ -87,6 +87,31 @@ class BookingService{
           created_at: row.created_at,
         }));
     }
+
+    async cancelBooking(booking_id: number): Promise<void> {
+        console.log(booking_id);
+        const bookingResult = await pool.query('SELECT * FROM bookings WHERE id = $1 FOR UPDATE', [booking_id]);
+        
+
+        if(bookingResult.rows.length === 0){
+             throw new AppError("Booking not found", 404);
+        }
+        const booking = bookingResult.rows[0];
+         if (booking.status === "cancelled") {
+           throw new AppError("Booking is already cancelled", 409);
+         }
+
+         const updatedBookingResult = await pool.query(
+           `UPDATE bookings 
+         SET status = 'cancelled', updated_at = CURRENT_TIMESTAMP 
+         WHERE id = $1 
+         RETURNING id, event_id, attendee_id, tickets_booked, total_price, status, created_at, updated_at`,
+           [booking_id],
+         );
+
+        return updatedBookingResult.rows[0];
+
+    }
 }
 
 export const bookingService = new BookingService();

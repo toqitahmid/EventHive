@@ -9,8 +9,9 @@ const router = Router();
 
 router.get("/", authenticate, attendee, (req: Request, res:Response, next:NextFunction) => {bookingController.getAllBooking(req,res,next)});
 
-router.post("/", authenticate, attendee, (req: Request, res:Response, next:NextFunction) => {bookingController.createBooking(req,res,next)})
+router.post("/", authenticate, attendee, (req: Request, res:Response, next:NextFunction) => {bookingController.createBooking(req,res,next)});
 
+router.post("/:id/cancel", authenticate, attendee, (req: Request, res:Response, next:NextFunction) => {bookingController.cancelBooking(req,res,next)});
 
 
 
