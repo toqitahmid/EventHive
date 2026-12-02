@@ -15,4 +15,5 @@ export const errorHandler = (err: any, _rep: Request, res: Response, _next: Next
         success: false,
         message: "Internal server error",
     })
+    console.log(err);
 }
