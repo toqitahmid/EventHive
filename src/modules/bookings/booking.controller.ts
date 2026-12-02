@@ -5,13 +5,23 @@ import {
   type Response,
 } from "express";
 import { bookingService } from "./booking.service";
+import { sendSuccess } from "../../utils/response";
 class BookingController {
   async createBooking(
     req: Request,
     res: Response,
     next: NextFunction,
   ): Promise<void> {
-    const result = await bookingService.createBooking();
+    try{
+      const attendee_id = req.user!.id
+      console.log(attendee_id)
+      const result = await bookingService.createBooking(attendee_id, req.body);
+  
+      sendSuccess(res, 201, "Tickets booked successfully", result);
+    }
+    catch(error){
+      next(error)
+    }
   }
 }
 

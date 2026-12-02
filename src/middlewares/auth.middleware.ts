@@ -30,7 +30,7 @@ export const authenticate = (req: Request, res: Response, next: NextFunction) =>
         req.user = {
             id: decoded.id,
             role: decoded.role
-        }
+        } as AuthUser
         next();
 
     }
@@ -48,8 +48,18 @@ export const organizer = (req: Request, res: Response, next: NextFunction) => {
     if(!req.user){
         throw new AppError ("Unauthorized", 401);
     }
-    if(req.user.role !== "organizer"){
+    if(req.user.role.toLowerCase() !== "organizer"){
         throw new AppError ("Forbidden: insufficient permissions", 403);
+    }
+    next()
+}
+
+export const attendee = (req: Request, res: Response, next: NextFunction) => {
+    if(!req.user){
+        throw new AppError ("Unauthorized", 401);
+    }
+    if (req.user.role.toLowerCase() !== "attendee") {
+      throw new AppError("Forbidden: insufficient permissions", 403);
     }
     next()
 }
