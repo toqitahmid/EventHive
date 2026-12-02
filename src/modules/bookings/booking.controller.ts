@@ -12,12 +12,26 @@ class BookingController {
     res: Response,
     next: NextFunction,
   ): Promise<void> {
-    try{
-      const attendee_id = req.user!.id
-      console.log(attendee_id)
+    try {
+      const attendee_id = req.user!.id;
+      console.log(attendee_id);
       const result = await bookingService.createBooking(attendee_id, req.body);
-  
+
       sendSuccess(res, 201, "Tickets booked successfully", result);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getAllBooking(
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    try{
+      const attendee_id = req.user!.id;
+      const result = await bookingService.getAllBooking(attendee_id);
+      sendSuccess(res, 200, "Bookings retrieved successfully", result);
     }
     catch(error){
       next(error)

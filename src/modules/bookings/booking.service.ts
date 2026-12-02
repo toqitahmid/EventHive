@@ -2,6 +2,7 @@ import type { BookingTicketInput } from "./booking.interface";
 import { AppError } from "../../utils/appError";
 import { pool } from "../../config/db";
 
+
 class BookingService{
     private formatePrice(price: string | number): string {
         const num = typeof price === 'number'?price: parseFloat(price);
@@ -50,6 +51,41 @@ class BookingService{
 
         const booking = bookingResult.rows[0];
         return booking;
+    }
+
+    async getAllBooking(attendee_id: number): Promise<any>{
+        const query = `
+      SELECT 
+        b.id,
+        b.tickets_booked,
+        b.total_price,
+        b.status,
+        b.created_at,
+        e.id as event_id,
+        e.title as event_title,
+        e.date as event_date,
+        e.location as event_location
+      FROM bookings b
+      JOIN events e ON b.event_id = e.id
+      WHERE b.attendee_id = $1
+      ORDER BY b.created_at DESC
+    `;
+
+        const result = await pool.query(query, [attendee_id]);
+
+        return result.rows.map((row) => ({
+          id: row.id,
+          event: {
+            id: row.event_id,
+            title: row.event_title,
+            date: row.event_date,
+            location: row.event_location,
+          },
+          tickets_booked: row.tickets_booked,
+          total_price: this.formatePrice(row.total_price),
+          status: row.status,
+          created_at: row.created_at,
+        }));
     }
 }
 
