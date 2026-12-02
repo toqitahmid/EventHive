@@ -1,10 +1,14 @@
 import { pool } from "../../config/db";
 import type { AuthUser } from "../../types";
 import { AppError } from "../../utils/appError";
-import type { EventData } from "./event.interface";
-
+import type { EventData, UpdateEventInput } from "./event.interface";
 
 class EventService {
+  private formatPrice(price: string | number): string {
+    const num = typeof price === "number" ? price : parseFloat(price);
+    return isNaN(num) ? "0.00" : num.toFixed(2);
+  }
+
   async createEvent(data: EventData, authUser: AuthUser): Promise<void> {
     const {
       title,
@@ -104,6 +108,87 @@ class EventService {
       updated_at: event.updated_at,
     };
   }
+
+  async updateEvent(id: number, userId: number, data: any): Promise<void> {
+    const eventResult = await pool.query("SELECT * FROM events WHERE id = $1", [
+      id,
+    ]);
+    const event = eventResult.rows[0];
+
+    if (!event) {
+      throw new AppError("Event not found", 404);
+    }
+
+    if (event.organizer_id !== userId) {
+      throw new AppError(
+        "Forbidden: You do not have permission to update this event",
+        403,
+      );
+    }
+
+    const fields: Record<string, unknown> = {};
+    const allowedFields: (keyof UpdateEventInput)[] = [
+      "title",
+      "description",
+      "category",
+      "location",
+      "total_seats",
+    ];
+
+    for (const key of allowedFields) {
+      if (data[key] !== undefined) {
+        fields[key] = data[key];
+      }
+    }
+
+    if (data.price !== undefined) {
+      fields.price = this.formatPrice(data.price);
+    }
+    if (data.total_seats !== undefined) {
+      const soldResult = await pool.query(
+        `SELECT COALESCE(SUM(tickets_booked), 0)::int AS sold
+         FROM bookings
+         WHERE event_id = $1 AND status = 'confirmed'`,
+        [id],
+      );
+      const sold = soldResult.rows[0].sold;
+
+      if (data.total_seats < sold) {
+        throw new AppError(
+          `Cannot reduce total seats to ${data.total_seats}. Already sold ${sold} confirmed seats.`,
+          400,
+        );
+      }
+
+      fields.available_seats = data.total_seats - sold;
+    }
+
+    
+    const keys = Object.keys(fields);
+    if (keys.length === 0) {
+      throw new AppError(
+        "At least one valid field must be provided for update",
+        400,
+      );
+    }
+
+    const setClause = keys
+      .map((key, index) => `${key} = $${index + 1}`)
+      .join(", ");
+    const values = [...Object.values(fields), id];
+
+    const result = await pool.query(
+      `UPDATE events
+       SET ${setClause}, updated_at = CURRENT_TIMESTAMP
+       WHERE id = $${values.length}
+       RETURNING id, title, description, category, date, location, total_seats, available_seats, price, organizer_id, created_at, updated_at`,
+      values,
+    );
+
+    const row = result.rows[0];
+    row.price = this.formatPrice(row.price);
+    return row;
+  }
 }
 
-export const eventService = new EventService()
+export const eventService = new EventService();
