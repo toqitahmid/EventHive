@@ -89,7 +89,6 @@ class BookingService{
     }
 
     async cancelBooking(booking_id: number): Promise<void> {
-        console.log(booking_id);
         const bookingResult = await pool.query('SELECT * FROM bookings WHERE id = $1 FOR UPDATE', [booking_id]);
         
 

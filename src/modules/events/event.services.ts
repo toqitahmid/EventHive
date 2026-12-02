@@ -163,7 +163,6 @@ class EventService {
       fields.available_seats = data.total_seats - sold;
     }
 
-    
     const keys = Object.keys(fields);
     if (keys.length === 0) {
       throw new AppError(
@@ -188,6 +187,36 @@ class EventService {
     const row = result.rows[0];
     row.price = this.formatPrice(row.price);
     return row;
+  }
+
+  async deleteEvent(id: number, userId: number) {
+    const eventResult = await pool.query("SELECT * FROM events WHERE id = $1", [
+      id,
+    ]);
+    if (eventResult.rows.length === 0) {
+      throw new AppError("Event not found", 404);
+    }
+
+    const event = eventResult.rows[0];
+
+    if (event.organizer_id !== userId) {
+      throw new AppError(
+        "Forbidden: You do not have permission to delete this event",
+        403,
+      );
+    }
+
+    const confirmedBookings = await pool.query(
+      `SELECT COUNT(*)::int as count FROM bookings WHERE event_id = $1 AND status = 'confirmed'`,
+      [id],
+    );
+
+    if (confirmedBookings.rows[0].count > 0) {
+      throw new AppError("Cannot delete event with confirmed bookings", 400);
+    }
+
+    await pool.query("DELETE FROM events WHERE id = $1", [id]);
+    return null;
   }
 }
 

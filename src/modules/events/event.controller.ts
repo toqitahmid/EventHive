@@ -51,20 +51,32 @@ class EventController {
     req: Request,
     res: Response,
     next: NextFunction,
-  ): Promise<void>{
-    try{
-        const id = Number(req.params.id as string);
-        const userId = req.user!.id;
+  ): Promise<void> {
+    try {
+      const id = Number(req.params.id as string);
+      const userId = req.user!.id;
 
-        const updatedEvent = await eventService.updateEvent(
-          id,
-          userId,
-          req.body,
-        );
-        sendSuccess(res, 200, "Event updated successfully", updatedEvent);
+      const updatedEvent = await eventService.updateEvent(id, userId, req.body);
+      sendSuccess(res, 200, "Event updated successfully", updatedEvent);
+    } catch (error) {
+      next(error);
     }
-    catch(error){
-        next(error);
+  }
+
+  async deleteEvent(
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    try {
+      const id = parseInt(req.params.id as string);
+      
+
+      const userId = req.user!.id;
+      await eventService.deleteEvent(id, userId);
+      sendSuccess(res, 200, "Event deleted successfully", null);
+    } catch (error) {
+      next(error);
     }
   }
 }

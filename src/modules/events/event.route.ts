@@ -17,6 +17,15 @@ router.patch("/:id", authenticate, organizer, (req: Request, res: Response, next
   eventController.updateEvent(req, res, next),
 );
 
+router.delete(
+  "/:id",
+  authenticate,
+  organizer,
+  (req: Request, res: Response, next: NextFunction) => {
+    eventController.deleteEvent(req, res, next);
+  },
+);
+
 
 // public routes
 router.get("/", (req: Request, res: Response, next: NextFunction) => {eventController.getAllEvent(req,res,next)})
